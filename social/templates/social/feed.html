@@ -1,0 +1,70 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Feed | Sapphire{% endblock %}
+
+{% block content %}
+<section class="home-main home-main-wide">
+        <article class="panel composer-card stagger-item">
+            <div class="composer-head">
+                <div class="mini-avatar">{{ request.user.username|first|upper }}</div>
+                <div>
+                    <h1 class="home-title">Home Feed</h1>
+                    <p class="muted">Share an update with your followers.</p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'create_post' %}" class="stack-form">
+                {% csrf_token %}
+                {{ post_form.content }}
+                <div class="composer-actions">
+                    <button type="submit" class="btn primary">Publish Post</button>
+                </div>
+            </form>
+        </article>
+
+        <section class="post-list modern-post-list">
+            {% for post in posts %}
+                <article class="panel post-card timeline-card stagger-item">
+                    <div class="timeline-card-head">
+                        <div class="mini-avatar">{{ post.author.username|first|upper }}</div>
+                        <div class="timeline-identity">
+                            <a href="{% url 'profile' post.author.username %}" class="timeline-author">{{ post.author.username }}</a>
+                            <p class="timeline-meta">
+                                <time class="timeline-time">{{ post.created_at|date:'M d, Y H:i' }}</time>
+                            </p>
+                        </div>
+                    </div>
+                    <p class="post-content">{{ post.content }}</p>
+                    <div class="post-meta">
+                        <form method="post" action="{% url 'toggle_like' post.id %}" class="inline-form js-like-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn ghost soft-btn js-like-btn">
+                                {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+                            </button>
+                        </form>
+                        <span class="like-count">{{ post.likes.count }} likes</span>
+                        <span class="comment-count">{{ post.comment_count }} comments</span>
+                    </div>
+
+                    <div class="comments modern-comments">
+                        {% for comment in post.comments.all %}
+                            <p><strong>@{{ comment.author.username }}</strong> {{ comment.content }}</p>
+                        {% empty %}
+                            <p class="muted no-comments-placeholder">No comments yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="post" action="{% url 'add_comment' post.id %}" class="comment-form js-comment-form">
+                        {% csrf_token %}
+                        {{ comment_form.content }}
+                        <button type="submit" class="btn js-comment-btn">Comment</button>
+                    </form>
+                </article>
+            {% empty %}
+                <article class="panel timeline-card stagger-item">
+                    <p>No posts yet. Be the first one to share something.</p>
+                </article>
+            {% endfor %}
+        </section>
+</section>
+{% endblock %}

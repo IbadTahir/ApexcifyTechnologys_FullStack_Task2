@@ -1,0 +1,20 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Sign Up | Sapphire{% endblock %}
+
+{% block content %}
+<section class="panel auth-panel stagger-item">
+    <h1>Create Account</h1>
+    <p class="muted">Join and start sharing with your community.</p>
+
+    <form method="post" class="stack-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn primary">Sign Up</button>
+    </form>
+    <p class="muted">
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+</section>
+{% endblock %}

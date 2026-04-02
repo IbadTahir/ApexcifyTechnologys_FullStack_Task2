@@ -1,0 +1,52 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Edit Profile | Sapphire{% endblock %}
+
+{% block content %}
+<section class="settings-shell">
+    <article class="settings-preview panel stagger-item">
+        <div class="settings-cover"></div>
+        <div class="settings-avatar">{{ request.user.username|first|upper }}</div>
+        <div class="settings-meta">
+            <h2>{{ request.user.username }}</h2>
+            <p class="profile-handle">@{{ request.user.username }}</p>
+            <p class="muted">{{ request.user.email }}</p>
+            <div class="chip-row">
+                <span class="chip">{{ request.user.posts.count }} posts</span>
+                <span class="chip">Profile visibility: public</span>
+            </div>
+        </div>
+    </article>
+
+    <article class="settings-editor panel stagger-item">
+        <p class="caps">Profile Settings</p>
+        <h1>Edit Your Profile</h1>
+        <p class="muted">A good description helps people understand what you post about.</p>
+
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+
+            <label for="id_username" class="field-label">Name</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="field-error">{{ form.username.errors|striptags }}</div>
+            {% endif %}
+
+            <label for="id_bio" class="field-label">Description</label>
+            {{ form.bio }}
+            <div class="counter-row">
+                <span class="muted">Max 32 characters</span>
+                <span id="descriptionCounter" class="muted">0/32</span>
+            </div>
+            {% if form.bio.errors %}
+                <div class="field-error">{{ form.bio.errors|striptags }}</div>
+            {% endif %}
+
+            <div class="action-row">
+                <button type="submit" class="btn primary">Save Changes</button>
+                <a href="{% url 'profile' request.user.username %}" class="btn ghost">Cancel</a>
+            </div>
+        </form>
+    </article>
+</section>
+{% endblock %}
